@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>৯ম পে স্কেল GPF ক্যালকুলেটর</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#64748b;--line:#e2e8f0;--brand:#155eef;--brand2:#0b3fae;--green:#087443;--soft:#eef4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali","Nirmala UI",sans-serif;line-height:1.55}
+header{background:linear-gradient(120deg,#102b57,#155eef);color:white;padding:28px 16px 34px}
+.wrap{max-width:1050px;margin:auto;padding:0 16px}
+h1{font-size:clamp(23px,4vw,34px);margin:0 0 8px}header p{margin:0;color:#dbeafe}
+main{margin-top:-18px;padding-bottom:40px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #0f172a0a}
+h2{font-size:19px;margin:0 0 15px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-size:14px;font-weight:650;margin-bottom:6px}input,select{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit;color:var(--ink)}
+input:focus,select:focus{outline:3px solid #bfdbfe;border-color:var(--brand)}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}.inline{display:flex;gap:10px;align-items:center}.inline input{width:auto}
+button{border:0;border-radius:10px;background:var(--brand);color:white;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer}
+button:hover{background:var(--brand2)}button.secondary{background:#e8eef9;color:#16376b}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.results{display:none}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{background:var(--soft);border-radius:12px;padding:14px}.stat small{display:block;color:#475569}.stat strong{display:block;font-size:clamp(18px,3vw,25px);margin-top:5px;color:#123c8c}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{background:#f8fafc}
+.tablewrap{overflow:auto}.note{background:#fff8e6;border:1px solid #f5d68a;padding:12px;border-radius:10px;font-size:13px;color:#684d0b}
+.good{color:var(--green);font-weight:700}.hidden{display:none}
+footer{font-size:12px;color:var(--muted);padding:0 0 25px}
+@media(max-width:650px){.grid,.stats{grid-template-columns:1fr}.card{padding:16px}header{padding-top:22px}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>৯ম পে স্কেলভিত্তিক GPF ক্যালকুলেটর</h1><p>চাকরির মেয়াদ, বেতনধাপ, প্রমোশন ও সরকারি GPF মুনাফার হার ধরে আনুমানিক হিসাব</p></div></header>
+<main class="wrap">
+<section class="card">
+<h2>১. চাকরির তথ্য</h2>
+<div class="grid">
+<div><label for="join">চাকরিতে যোগদানের তারিখ</label><input id="join" type="month" value="2026-07"></div>
+<div><label for="retire">অবসরের মাস ও বছর</label><input id="retire" type="month" value="2056-06"></div>
+<div><label for="grade">প্রারম্ভিক গ্রেড</label><select id="grade"></select><div class="hint">৯ম পে স্কেলের গ্রেড ১–২০</div></div>
+<div><label for="contrib">প্রতি মাসে মূল বেতনের কত শতাংশ GPF জমা দেবেন?</label><input id="contrib" type="number" min="0" max="100" step="0.5" value="10"></div>
+<div><label for="opening">শুরুর GPF স্থিতি (টাকা)</label><input id="opening" type="number" min="0" step="100" value="0"><div class="hint">না থাকলে ০ রাখুন</div></div>
+<div><label for="promotion">প্রমোশন পেয়েছেন?</label><select id="promotion"><option value="no">না</option><option value="yes">হ্যাঁ</option></select></div>
+<div id="promogradebox" class="hidden"><label for="promograde">প্রমোশনের পরের গ্রেড</label><select id="promograde"></select></div>
+<div id="promodatebox" class="hidden"><label for="promodate">প্রমোশনের মাস ও বছর</label><input id="promodate" type="month"></div>
+<div id="promobasicbox" class="hidden"><label for="promobasic">প্রমোশনের মাসের মূল বেতন (টাকা)</label><input id="promobasic" type="number" min="1" step="100"></div>
+</div>
+<div class="actions"><button id="calc">GPF হিসাব করুন</button><button class="secondary" id="reset" type="button">রিসেট</button></div>
+</section>
+
+<section class="card">
+<h2>২. মুনাফার হার</h2>
+<p style="margin-top:0">২০২৬–২৭ অর্থবছরের সরকারি প্রজ্ঞাপনে নির্ধারিত হার:</p>
+<div class="tablewrap"><table><thead><tr><th>GPF স্থিতির স্তর</th><th>বার্ষিক হার</th></tr></thead><tbody>
+<tr><td>১৫ লাখ টাকা পর্যন্ত</td><td>১৩%</td></tr><tr><td>১৫ লাখের বেশি–৩০ লাখ টাকা</td><td>১২%</td></tr><tr><td>৩০ লাখ টাকার বেশি</td><td>১১%</td></tr>
+</tbody></table></div>
+<p class="hint">পরবর্তী অর্থবছরের সরকারি হার এখনো প্রকাশিত না থাকলে সর্বশেষ ঘোষিত হার সাময়িকভাবে ব্যবহৃত হবে। নতুন প্রজ্ঞাপন এলে হার আপডেট করতে হবে। এই পেজে ভবিষ্যৎ হার স্বয়ংক্রিয়ভাবে সরকারি ওয়েবসাইট থেকে আনা হয় না।</p>
+</section>
+
+<section class="card results" id="results">
+<h2>৩. হিসাবের ফলাফল</h2>
+<div class="stats">
+<div class="stat"><small>মোট চাকরির মেয়াদ</small><strong id="duration">—</strong></div>
+<div class="stat"><small>মোট GPF জমা</small><strong id="deposits">—</strong></div>
+<div class="stat"><small>মোট মুনাফা</small><strong id="interest">—</strong></div>
+<div class="stat"><small>শেষ মূল বেতন</small><strong id="lastbasic">—</strong></div>
+<div class="stat"><small>অবসরে মোট GPF স্থিতি</small><strong id="final">—</strong></div>
+<div class="stat"><small>গণনায় ব্যবহৃত সর্বশেষ হার</small><strong id="rateused">—</strong></div>
+</div>
+<div class="note" style="margin-top:15px">এটি পরিকল্পনামূলক আনুমানিক হিসাব। GPF-এর প্রকৃত হিসাব সরকারি হিসাবরক্ষণ পদ্ধতি, জমা/উত্তোলনের তারিখ, অর্থবছরের মুনাফা-প্রজ্ঞাপন এবং ব্যক্তিগত হিসাবের ওপর নির্ভর করবে।</div>
+<h2 style="margin-top:22px">বছরভিত্তিক সারাংশ</h2>
+<div class="tablewrap"><table id="yearTable"><thead><tr><th>অর্থবছর</th><th>শুরুর স্থিতি</th><th>মাসিক জমা</th><th>প্রযোজ্য হার</th><th>মুনাফা</th><th>শেষ স্থিতি</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="card">
+<h2>হিসাবের নিয়ম ও সীমাবদ্ধতা</h2>
+<ul>
+<li>চাকরির পুরো সময় ৯ম পে স্কেলের বেতনধাপ ধরে মডেল করা হয়েছে; ১ জুলাই বার্ষিক ইনক্রিমেন্ট ধরা হয়েছে।</li>
+<li>প্রমোশনের মাসে দেওয়া মূল বেতনকে ভিত্তি ধরে প্রমোশন-পরবর্তী গ্রেডে তার চেয়ে বড় পরবর্তী ধাপ থেকে পরবর্তী ইনক্রিমেন্ট গণনা হয়।</li>
+<li>মাসিক GPF জমা = ঐ মাসের মূল বেতন × নির্ধারিত শতাংশ।</li>
+<li>মুনাফার হার অর্থবছরভিত্তিক এবং বছরের শুরুর স্থিতি অনুযায়ী ১৩%, ১২% বা ১১% বেছে নেওয়া হয়।</li>
+<li>বার্ষিক মুনাফার আনুমানিক হিসাব: শুরুর স্থিতির ওপর পূর্ণ বার্ষিক হার + বছরের নিয়মিত মাসিক জমার ওপর গড় সময়-ওজন (০.৮৪৫) ধরে মুনাফা। এটি CAFO-র প্রকাশিত সাধারণ GPF ক্যালকুলেটরের পদ্ধতির কাছাকাছি।</li>
+</ul>
+</section>
+<footer>বেতনধাপের উৎস: অর্থ বিভাগের “চাকরি (বেতন ও ভাতাদি) আদেশ, ২০২৬”, S.R.O. 347-Law/2026। GPF হার: অর্থ বিভাগের ২০২৬–২৭ অর্থবছরের প্রজ্ঞাপন।</footer>
+</main>
+<script>
+const scales = {
+1:[156000],
+2:[132000,135700,139400,143200,147200,151200,155000],
+3:[113000,117000,121100,125300,129700,134300,139000,143800,148800],
+4:[100000,103500,107200,110900,114800,118800,123000,127300,131700,136300,140800],
+5:[86000,89500,93100,96800,100700,104700,108900,113200,117700,122500,127400,132800,137700],
+6:[73000,76600,78300,82200,86400,90700,95200,100000,104900,110200,115700,121200,127600,134000],
+7:[58000,60900,64000,67200,70500,74000,77800,81700,85700,90000,94500,99200,104200,109400,114900,120300,126800],
+8:[46000,48300,50800,53300,56000,58800,61700,64800,68000,71400,74900,78700,82500,86800,91100,95700,100500,105500,110800],
+9:[44000,46200,48600,51000,53500,56200,59000,62000,65100,68300,71700,75300,79100,83000,87200,91500,96000,100900,105900],
+10:[32000,33600,35300,37100,38900,40900,42900,45100,47300,49700,52200,54800,57500,60400,63400,66600,69900,73400,77000],
+11:[25000,26300,27600,29000,30400,32000,33600,35200,36800,38400,40400,42400,44400,47200,49500,52000,54600,57300,60500],
+12:[24000,25600,26800,28200,29600,31100,32600,34200,36000,37700,39600,41600,43800,46000,48200,50600,53100,55700,58700],
+13:[24000,25200,26500,27800,29200,30700,32200,33800,35500,37300,39100,41100,43200,45300,47600,49900,52400,55100,58000],
+14:[23500,24700,26000,27300,28600,30000,31500,33000,34800,36500,38300,40200,42300,44400,46600,48900,51300,53900,56800],
+15:[22800,24000,25300,26800,27800,29100,30600,32200,33700,35400,37200,39000,41000,43000,45200,47400,49800,52300,55200],
+16:[21900,23300,24200,25400,26700,28000,29400,30900,32400,34000,35700,37500,39400,41300,43400,45600,47900,50200,52900],
+17:[21400,22600,23600,24800,26100,27400,28700,30200,31700,33200,34900,36700,38500,40400,42400,44500,46800,49100,51500],
+18:[21000,22100,23200,24400,25600,26900,28200,29600,31100,32600,34000,36000,37800,39600,41600,43700,45900,48200,50900],
+19:[20500,21600,22700,23800,25000,26200,27500,28900,30300,31900,33400,35100,36800,38600,40600,42700,44800,47000,49600],
+20:[20000,21000,22100,23200,24400,25600,26900,28200,29600,31100,32600,34300,36000,37800,39600,41500,43400,45400,47400,49500]
+};
+const fmt=n=>'৳'+Math.round(n).toLocaleString('en-IN');
+const monthIndex=s=>{const [y,m]=s.split('-').map(Number);return y*12+(m-1)};
+const monthText=n=>{const y=Math.floor(n/12),m=n%12;return `${y}-${String(m+1).padStart(2,'0')}`};
+const select=document.getElementById('grade'), pselect=document.getElementById('promograde');
+for(let g=1;g<=20;g++){select.add(new Option(`গ্রেড ${g} (শুরু ${fmt(scales[g][0])})`,g));pselect.add(new Option(`গ্রেড ${g}`,g))}
+select.value='10';pselect.value='9';
+document.getElementById('promotion').addEventListener('change',e=>{
+ const show=e.target.value==='yes';
+ ['promogradebox','promodatebox','promobasicbox'].forEach(id=>document.getElementById(id).classList.toggle('hidden',!show));
+});
+function nextStep(grade,basic){return scales[grade].find(v=>v>basic) ?? scales[grade][scales[grade].length-1]}
+function money(n){return Math.round(n).toLocaleString('en-IN')+' টাকা'}
+function calc(){
+ const join=document.getElementById('join').value,ret=document.getElementById('retire').value;
+ if(!join||!ret||monthIndex(ret)<monthIndex(join)){alert('যোগদানের মাস ও অবসরের মাস সঠিকভাবে দিন।');return}
+ const pct=Number(document.getElementById('contrib').value),opening=Number(document.getElementById('opening').value);
+ if(!(pct>=0&&pct<=100)||opening<0){alert('জমার শতাংশ ০–১০০ এবং শুরুর স্থিতি ০ বা তার বেশি দিন।');return}
+ const hasPromo=document.getElementById('promotion').value==='yes';
+ const promoM=hasPromo?monthIndex(document.getElementById('promodate').value):null;
+ const promoGrade=Number(document.getElementById('promograde').value),promoBasic=Number(document.getElementById('promobasic').value);
+ if(hasPromo&&(!document.getElementById('promodate').value||promoM<monthIndex(join)||promoM>monthIndex(ret)||!(promoBasic>0))){alert('প্রমোশনের মাস ও বেসিক সঠিকভাবে দিন।');return}
+ let grade=Number(select.value),basic=scales[grade][0],promoted=false,dep=0,interestTotal=0,balance=opening,lastBasic=basic;
+ let fyRows=[],yearData=new Map(),yearOpening=balance,yearDeposits=0,yearMonthly=0,yearStart=null;
+ const start=monthIndex(join),end=monthIndex(ret);
+ for(let m=start;m<=end;m++){
+   const [yy,mm]=monthText(m).split('-').map(Number);
+   const fy=mm>=7?`${yy}-${yy+1}`:`${yy-1}-${yy}`;
+   if(yearStart===null){yearStart=fy;yearOpening=balance}
+   if(hasPromo&&!promoted&&m===promoM){grade=promoGrade;basic=promoBasic;promoted=true}
+   else if(m!==start&&mm===7){
+     if(promoted){basic=nextStep(grade,basic)}
+     else {basic=nextStep(grade,basic)}
+   }
+   // On and after promotion, the input basic is the promotion-month salary.
+   // Increment progression resumes from the next step on the next July.
+   lastBasic=basic;
+   const contribution=basic*pct/100;
+   balance+=contribution;dep+=contribution;yearDeposits+=contribution;yearMonthly+=contribution;
+   const nextM=m+1, nextFYMonth=Number(monthText(nextM).split('-')[1]);
+   if(nextM>end || nextFYMonth===7){
+     const tier=yearOpening<=1500000?0:yearOpening<=3000000?1:2;
+     const rate=[.13,.12,.11][tier];
+     const annualInterest=yearOpening*rate+yearMonthly*.845*rate;
+     balance+=annualInterest;interestTotal+=annualInterest;
+     fyRows.push({fy:yearStart,opening:yearOpening,monthly:yearMonthly,rate,interest:annualInterest,closing:balance});
+     yearOpening=balance;yearDeposits=0;yearMonthly=0;yearStart=null;
+   }
+ }
+ const years=Math.floor((end-start+1)/12),months=(end-start+1)%12;
+ document.getElementById('duration').textContent=`${years} বছর ${months} মাস`;
+ document.getElementById('deposits').textContent=fmt(dep);
+ document.getElementById('interest').textContent=fmt(interestTotal);
+ document.getElementById('lastbasic').textContent=fmt(lastBasic);
+ document.getElementById('final').textContent=fmt(balance);
+ document.getElementById('rateused').textContent='১৩% / ১২% / ১১%';
+ const tbody=document.querySelector('#yearTable tbody');tbody.innerHTML='';
+ fyRows.forEach(r=>{const tr=document.createElement('tr');[r.fy,money(r.opening),money(r.monthly),`${(r.rate*100).toFixed(0)}%`,money(r.interest),money(r.closing)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tbody.appendChild(tr)});
+ document.getElementById('results').style.display='block';
+ document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('calc').addEventListener('click',calc);
+document.getElementById('reset').addEventListener('click',()=>location.reload());
+</script>
+</body></html>
